@@ -62,6 +62,29 @@ unified = blocklist_aggregator.fetch(cfg_update=allow_yaml)
 blocklist_aggregator.save_raw(filename="allowlist.txt", cfg_update=allow_yaml)
 blocklist_aggregator.save_cdb(filename="allowlist.cdb", cfg_update=allow_yaml)
 
+# Stage 3: separate adult-domain list
+porn_yaml = r"""
+whitelist: []
+blacklist: []
+sources:
+  - urls:
+      - https://raw.githubusercontent.com/blocklistproject/Lists/refs/heads/main/porn.txt
+    pattern: '(?i)^(?:0\.0\.0\.0|127\.0\.0\.1)[ \t]+((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)[ \t]*\r?$'
+  - urls:
+      - https://raw.githubusercontent.com/Bon-Appetit/porn-domains/refs/heads/main/meta.json
+    meta:
+      key: blocklist.name
+      base_url: https://raw.githubusercontent.com/Bon-Appetit/porn-domains/refs/heads/main/
+    pattern: '(?i)^((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)[ \t]*\r?$'
+"""
+porn_domains = sorted({
+    domain.lower()
+    for domain in blocklist_aggregator.fetch(cfg_filename=conf, cfg_update=porn_yaml)
+})
+if not porn_domains:
+    raise RuntimeError("No domains fetched for porn.txt")
+Path("porn.txt").write_text("\n".join(porn_domains) + "\n", encoding="utf-8")
+
 # Sorting
 sort_file("blocklist.txt")
 sort_file("allowlist.txt")
