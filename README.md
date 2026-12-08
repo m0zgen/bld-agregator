@@ -26,6 +26,16 @@ Allow lists sources:
 * https://raw.githubusercontent.com/m0zgen/dns-hole/master/vendors-wl/yandex.txt
 * https://raw.githubusercontent.com/m0zgen/dns-hole/master/regex/common-wl.txt
 
+# Hot to run
+
+To run the BLD Agregator script, make sure you have Python installed and the required dependencies. Then execute the script as follows:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install blocklist-aggregator python-dotenv
+.venv/bin/python bld-agro.py
+```
+
 # Credits
 * https://github.com/dmachard/python-blocklist-aggregator
 * https://github.com/dmachard/blocklist-domains
