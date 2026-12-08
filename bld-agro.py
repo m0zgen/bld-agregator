@@ -34,9 +34,9 @@ with open(wl_list) as f:
 with open(bl_list) as f:
     ext_cfg += "\n" + f.read()
 
-blocklist_aggregator.save_raw(filename="blocklist.txt", cfg_update=ext_cfg)
-blocklist_aggregator.save_hosts(filename="hosts.txt", cfg_update=ext_cfg)
-blocklist_aggregator.save_cdb(filename="blocklist.cdb", cfg_update=ext_cfg)
+blocklist_aggregator.save_raw(filename="blocklist.txt", cfg_update=ext_cfg, cfg_filename=conf)
+blocklist_aggregator.save_hosts(filename="hosts.txt", cfg_update=ext_cfg, cfg_filename=conf)
+blocklist_aggregator.save_cdb(filename="blocklist.cdb", cfg_update=ext_cfg, cfg_filename=conf)
 
 # Stage 2
 allow_yaml = """
