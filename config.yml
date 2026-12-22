@@ -21,7 +21,6 @@ sources:
       - https://urlhaus.abuse.ch/downloads/hostfile/
       - https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts;showintro=0
       - https://someonewhocares.org/hosts/hosts
-      - https://raw.githubusercontent.com/notracking/hosts-blocklists/master/hostnames.txt
       - https://raw.githubusercontent.com/davidonzo/Threat-Intel/master/lists/latestdomains.piHole.txt
       - https://raw.githubusercontent.com/mitchellkrogza/Badd-Boyz-Hosts/master/hosts
       - https://raw.githubusercontent.com/PolishFiltersTeam/KADhosts/master/KADhosts.txt
@@ -29,7 +28,6 @@ sources:
     pattern: (?:(?:0\.0\.0\.0)|(?:127\.0\.0\.1))\s+((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9])
 
   - urls:
-      - https://raw.githubusercontent.com/notracking/hosts-blocklists/master/dnscrypt-proxy/dnscrypt-proxy.blacklist.txt
       - https://raw.githubusercontent.com/m0zgen/dns-hole/master/dns-blacklist.txt
       - https://raw.githubusercontent.com/m0zgen/dns-hole/master/malisious.txt
       - https://raw.githubusercontent.com/m0zgen/dns-hole/master/regex/common-bl.txt
