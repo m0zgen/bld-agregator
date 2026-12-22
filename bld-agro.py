@@ -1,17 +1,63 @@
-import blocklist_aggregator
+import json
 import os
+import re
+import sys
+from http.client import HTTPException
 from pathlib import Path
+from time import sleep
+from urllib.request import urlopen
+
+import blocklist_aggregator
+import yaml
 from dotenv import load_dotenv
+
 load_dotenv()
 
 conf = os.getenv("SCRIPT_BL_CONFIG")
 bl_list = os.getenv("BLOCK_LIST")
 wl_list = os.getenv("ALLOW_LIST")
 
-ext_cfg = """
-"""
-# unified = blocklist_aggregator.fetch(cfg_update=ext_cfg)
-unified = blocklist_aggregator.fetch(cfg_filename=conf)
+DNS_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+HOSTNAME = re.compile(rf"(?:{DNS_LABEL}\.)+{DNS_LABEL}")
+
+
+def load_scamsniffer_domains(url):
+    with urlopen(url, timeout=30) as response:
+        entries = json.load(response)
+
+    if not isinstance(entries, list) or not all(isinstance(entry, str) for entry in entries):
+        raise ValueError("ScamSniffer feed must be a JSON array of strings")
+
+    domains = set()
+    skipped = 0
+    for entry in entries:
+        domain = entry.strip().removesuffix(".").lower()
+        if len(domain) > 253 or not HOSTNAME.fullmatch(domain) or domain.rsplit(".", 1)[1].isdigit():
+            skipped += 1
+            continue
+        domains.add(domain)
+
+    if not domains:
+        raise ValueError("ScamSniffer feed contains no valid hostnames")
+
+    print(f"ScamSniffer: {len(domains)} unique hostnames, {skipped} invalid entries", flush=True)
+    return domains
+
+
+def load_optional_scamsniffer_domains(url):
+    attempts = 2
+    for attempt in range(1, attempts + 1):
+        try:
+            return load_scamsniffer_domains(url)
+        except (OSError, HTTPException, ValueError) as exc:
+            print(f"WARNING: ScamSniffer attempt {attempt}/{attempts} failed: {exc}",
+                  file=sys.stderr, flush=True)
+            if attempt < attempts:
+                sleep(2)
+
+    print("WARNING: ScamSniffer skipped for this build", file=sys.stderr, flush=True)
+    return set()
+
 
 # Functions
 # Sort txt files
@@ -28,11 +74,22 @@ def sort_file(path):
     with open(path, 'w') as modified: modified.write("# BLD Agregator sorted file" + data)
 
 # Stage 1
-with open(wl_list) as f:
-    ext_cfg += "\n" + f.read()
+with open(conf, encoding="utf-8") as f:
+    config = yaml.safe_load(f)
 
-with open(bl_list) as f:
-    ext_cfg += "\n" + f.read()
+with open(wl_list, encoding="utf-8") as f:
+    overrides = yaml.safe_load(f) or {}
+
+with open(bl_list, encoding="utf-8") as f:
+    overrides.update(yaml.safe_load(f) or {})
+
+scamsniffer_domains = load_optional_scamsniffer_domains(config["scamsniffer_url"])
+configured_blacklist = overrides.get("blacklist", config.get("blacklist")) or []
+overrides["blacklist"] = sorted(set(configured_blacklist) | scamsniffer_domains)
+overrides["whitelist"] = sorted(
+    set(config.get("whitelist") or []) | set(overrides.get("whitelist") or [])
+)
+ext_cfg = json.dumps(overrides, ensure_ascii=False)
 
 blocklist_aggregator.save_raw(filename="blocklist.txt", cfg_update=ext_cfg, cfg_filename=conf)
 blocklist_aggregator.save_hosts(filename="hosts.txt", cfg_update=ext_cfg, cfg_filename=conf)

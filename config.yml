@@ -5,6 +5,9 @@ verbose: true
 tlsverify: true
 timeout: 5.0
 
+# JSON array of phishing hostnames.
+scamsniffer_url: https://raw.githubusercontent.com/scamsniffer/scam-database/refs/heads/main/blacklist/domains.json
+
 # blocklist sources files
 # list of url to download and the pattern to find domain in the content
 # Checked at Nov 2022
